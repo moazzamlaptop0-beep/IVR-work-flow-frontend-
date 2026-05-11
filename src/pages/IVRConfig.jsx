@@ -34,10 +34,13 @@ import {
   ArrowForward,
   ErrorOutline,
 } from "@mui/icons-material";
-import { useLocalStorage } from "../hooks/useLocalStorage";
+
+// Ensure this path matches your project structure
+import { useLocalStorage } from "../hooks/useLocalStorage"; 
 import "./IVRConfig.css";
 
-const steps = ["General", "Routing", "Database", "API", "Advanced"];
+// --- CONSTANTS ---
+const steps = ["General", "Routing", "Insurance Info"];
 const appTypes = ["Inbound", "Outbound", "Blended"];
 const environments = ["Development", "Production"];
 const purposes = [
@@ -70,12 +73,8 @@ export default function IVRConfig() {
     environment: "",
     recordCNA: "",
     purpose: "",
-    dbConnection: "",
-    apiKey: "",
     insurance: "",
     insuranceContact: "",
-    timeout: "",
-    retries: "",
     businessHoursFrom: "",
     businessHoursTo: "",
   });
@@ -83,7 +82,7 @@ export default function IVRConfig() {
   const [errors, setErrors] = useState({});
   const [editingLogIndex, setEditingLogIndex] = useState(null);
 
-  // Wrapped in try-catch internally by custom hook, but handled here for logic
+  // Custom Hook for Local Storage
   const [ivrLogs, setIvrLogs] = useLocalStorage("ivrConfig_logs", []);
 
   // UI State
@@ -107,7 +106,7 @@ export default function IVRConfig() {
     setTimeout(() => setToast({ open: false, type: "", message: "" }), 3000);
   };
 
-  // --- VALIDATION LOGIC (UPDATED) ---
+  // --- VALIDATION LOGIC ---
 
   const validateField = (name, value) => {
     let error = "";
@@ -128,7 +127,6 @@ export default function IVRConfig() {
         break;
 
       case "practiceCode":
-        // Practice code validation
         if (value.length < 3)
           error = "Practice Code must be at least 3 characters";
         break;
@@ -137,14 +135,11 @@ export default function IVRConfig() {
         if (value.length < 2) {
           error = "Code must be at least 2 characters";
         } else {
-          // --- UNIQUE VALIDATION CHECK ---
-          // Check if code exists in logs (excluding the one currently being edited)
           const isDuplicate = ivrLogs.some(
             (log, index) =>
               log.appCode?.toLowerCase() === value.toLowerCase() &&
               index !== editingLogIndex
           );
-
           if (isDuplicate) {
             error = "Application Code must be unique (Already exists)";
           }
@@ -157,47 +152,24 @@ export default function IVRConfig() {
         }
         break;
 
-      case "dbConnection":
-        if (value.length < 10) error = "Invalid connection string (too short)";
-        break;
-
-      case "apiKey":
-        // Robust API Key Validation
-        if (value.length < 2) error = "API Key must be at least 2 characters";
-        break;
-
       case "insurance":
-        // --- UPDATED: Minimum 3 characters ---
         if (value.length < 3) {
           error = "Insurance ID must be at least 3 characters";
         }
         break;
 
       case "insuranceContact":
-        // --- UPDATED: Email OR Min 11 Digit Phone ---
         if (value.includes("@")) {
           // Validate as Email
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
             error = "Invalid email address format";
           }
         } else {
-          // Validate as Phone (Numeric & Min 11 digits)
-          // ^\d{11,}$ means start to end, digits only, 11 or more repetitions
+          // Validate as Phone
           if (!/^\d{11,}$/.test(value)) {
             error = "Phone number must be at least 11 digits";
           }
         }
-        break;
-
-      case "timeout":
-        if (!/^\d+$/.test(value)) error = "Must be a number";
-        else if (parseInt(value) > 300) error = "Max timeout is 300s";
-        else if (parseInt(value) < 1) error = "Min timeout is 1s";
-        break;
-
-      case "retries":
-        if (!/^\d+$/.test(value)) error = "Must be a number";
-        else if (parseInt(value) > 10) error = "Max retries is 10";
         break;
 
       default:
@@ -229,9 +201,7 @@ export default function IVRConfig() {
         "businessHoursFrom",
         "businessHoursTo",
       ],
-      2: ["dbConnection"],
-      3: ["apiKey", "insurance", "insuranceContact"],
-      4: ["timeout", "retries"],
+      2: ["insurance", "insuranceContact"],
     };
 
     const currentFields = stepFields[activeStep];
@@ -271,12 +241,8 @@ export default function IVRConfig() {
       environment: "",
       recordCNA: "",
       purpose: "",
-      dbConnection: "",
-      apiKey: "",
       insurance: "",
       insuranceContact: "",
-      timeout: "",
-      retries: "",
       businessHoursFrom: "",
       businessHoursTo: "",
     });
@@ -285,19 +251,15 @@ export default function IVRConfig() {
     setEditingLogIndex(null);
   };
 
-  // --- SUBMIT WITH ROBUST ERROR HANDLING ---
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    // 1. Final Validation Check
     if (!validateCurrentStep()) {
       showToast("error", "Please complete all required fields correctly.");
       return;
     }
 
     try {
-      // 2. Prepare Data
-      // Generating a unique numeric ID using timestamp to ensure uniqueness internally
       const newAppId = Date.now();
 
       const logData = {
@@ -311,17 +273,14 @@ export default function IVRConfig() {
 
       const updatedLogs = [...ivrLogs];
 
-      // 3. Update or Add
       if (editingLogIndex !== null) {
         updatedLogs[editingLogIndex] = logData;
       } else {
         updatedLogs.push(logData);
       }
 
-      // 4. Save to Storage (This might throw QuotaExceededError)
       setIvrLogs(updatedLogs);
 
-      // 5. Success UI
       showToast(
         "success",
         editingLogIndex !== null
@@ -331,10 +290,7 @@ export default function IVRConfig() {
       setEditingLogIndex(null);
       handleClear();
     } catch (error) {
-      // 6. Error Handling
       console.error("Critical Error during save:", error);
-
-      // Specific check for Storage Full
       if (
         error.name === "QuotaExceededError" ||
         error.name === "NS_ERROR_DOM_QUOTA_REACHED"
@@ -353,7 +309,6 @@ export default function IVRConfig() {
       setIvrLogs(copy);
       showToast("success", "Record deleted successfully.");
 
-      // If we were editing this specific log, clear the form
       if (editingLogIndex === index) {
         handleClear();
       }
@@ -378,10 +333,6 @@ export default function IVRConfig() {
         timeZone: log.timeZone || log.businessTimeZone || "",
         environment: log.environment,
         recordCNA: log.recordCNA,
-        dbConnection: log.dbConnection || "",
-        apiKey: log.apiKey || "",
-        timeout: log.timeout || "",
-        retries: log.retries || "",
         businessHoursFrom: log.businessHoursFrom,
         businessHoursTo: log.businessHoursTo,
       });
@@ -479,6 +430,7 @@ export default function IVRConfig() {
         </Typography>
       </Box>
 
+      {/* Stepper */}
       <Stepper activeStep={activeStep} alternativeLabel sx={{ mb: 4, mt: 2 }}>
         {steps.map((label) => (
           <Step key={label}>
@@ -487,6 +439,7 @@ export default function IVRConfig() {
         ))}
       </Stepper>
 
+      {/* Form Container */}
       <Paper elevation={3} sx={{ p: 3, borderRadius: 2 }}>
         <Box component="form" noValidate>
           {/* Step 0 - General */}
@@ -504,7 +457,9 @@ export default function IVRConfig() {
                   label="Enable IVR System"
                 />
               </Grid>
-              <Grid item xs={6}>
+              
+              {/* Change xs={6} to xs={12} sm={6} for better responsiveness */}
+              <Grid item xs={12} sm={6}>
                 <TextField
                   label="IVR Name"
                   name="ivrName"
@@ -516,13 +471,17 @@ export default function IVRConfig() {
                   helperText={errors.ivrName}
                 />
               </Grid>
-              <Grid item xs={6}>
-                <FormControl fullWidth required error={!!errors.appType}>
-                  <InputLabel>Application Type</InputLabel>
+
+              <Grid item xs={12} sm={6}>
+                <FormControl fullWidth required error={!!errors.appType} sx={{ minWidth: 120 }}>
+                  <InputLabel id="app-type-label">Application Type</InputLabel>
                   <Select
+                    labelId="app-type-label"
+                    label="Application Type" // Must be present to cut border
                     name="appType"
                     value={form.appType}
                     onChange={handleChange}
+                    MenuProps={{ PaperProps: { style: { maxHeight: 300 } } }}
                   >
                     {appTypes.map((type) => (
                       <MenuItem key={type} value={type}>
@@ -535,7 +494,8 @@ export default function IVRConfig() {
                   )}
                 </FormControl>
               </Grid>
-              <Grid item xs={6}>
+
+              <Grid item xs={12} sm={6}>
                 <TextField
                   label="Practice Code"
                   name="practiceCode"
@@ -547,7 +507,8 @@ export default function IVRConfig() {
                   helperText={errors.practiceCode}
                 />
               </Grid>
-              <Grid item xs={6}>
+
+              <Grid item xs={12} sm={6}>
                 <TextField
                   label="Application Code"
                   name="appCode"
@@ -565,10 +526,12 @@ export default function IVRConfig() {
           {/* Step 1 - Routing */}
           {activeStep === 1 && (
             <Grid container spacing={3}>
-              <Grid item xs={6}>
-                <FormControl fullWidth required error={!!errors.environment}>
-                  <InputLabel>Environment</InputLabel>
+              <Grid item xs={12} sm={6}>
+                <FormControl fullWidth required error={!!errors.environment} sx={{ minWidth: 120 }}>
+                  <InputLabel id="env-label">Environment</InputLabel>
                   <Select
+                    labelId="env-label"
+                    label="Environment"
                     name="environment"
                     value={form.environment}
                     onChange={handleChange}
@@ -584,13 +547,17 @@ export default function IVRConfig() {
                   )}
                 </FormControl>
               </Grid>
-              <Grid item xs={6}>
-                <FormControl fullWidth required error={!!errors.timeZone}>
-                  <InputLabel>Time Zone</InputLabel>
+
+              <Grid item xs={12} sm={6}>
+                <FormControl fullWidth required error={!!errors.timeZone} sx={{ minWidth: 120 }}>
+                  <InputLabel id="tz-label">Time Zone</InputLabel>
                   <Select
+                    labelId="tz-label"
+                    label="Time Zone"
                     name="timeZone"
                     value={form.timeZone}
                     onChange={handleChange}
+                    MenuProps={{ PaperProps: { style: { maxHeight: 300 } } }}
                   >
                     {timeZones.map((tz) => (
                       <MenuItem key={tz} value={tz}>
@@ -603,10 +570,13 @@ export default function IVRConfig() {
                   )}
                 </FormControl>
               </Grid>
-              <Grid item xs={6}>
-                <FormControl fullWidth required error={!!errors.recordCNA}>
-                  <InputLabel>Record CNA</InputLabel>
+
+              <Grid item xs={12} sm={6}>
+                <FormControl fullWidth required error={!!errors.recordCNA} sx={{ minWidth: 120 }}>
+                  <InputLabel id="cna-label">Record CNA</InputLabel>
                   <Select
+                    labelId="cna-label"
+                    label="Record CNA"
                     name="recordCNA"
                     value={form.recordCNA}
                     onChange={handleChange}
@@ -619,10 +589,13 @@ export default function IVRConfig() {
                   )}
                 </FormControl>
               </Grid>
-              <Grid item xs={6}>
-                <FormControl fullWidth required error={!!errors.purpose}>
-                  <InputLabel>Purpose</InputLabel>
+
+              <Grid item xs={12} sm={6}>
+                <FormControl fullWidth required error={!!errors.purpose} sx={{ minWidth: 120 }}>
+                  <InputLabel id="purpose-label">Purpose</InputLabel>
                   <Select
+                    labelId="purpose-label"
+                    label="Purpose"
                     name="purpose"
                     value={form.purpose}
                     onChange={handleChange}
@@ -638,7 +611,8 @@ export default function IVRConfig() {
                   )}
                 </FormControl>
               </Grid>
-              <Grid item xs={6}>
+
+              <Grid item xs={12} sm={6}>
                 <TextField
                   type="time"
                   label="Business Hours From"
@@ -652,7 +626,8 @@ export default function IVRConfig() {
                   helperText={errors.businessHoursFrom}
                 />
               </Grid>
-              <Grid item xs={6}>
+
+              <Grid item xs={12} sm={6}>
                 <TextField
                   type="time"
                   label="Business Hours To"
@@ -669,40 +644,10 @@ export default function IVRConfig() {
             </Grid>
           )}
 
-          {/* Step 2 - Database */}
+          {/* Step 2 - Insurance Info */}
           {activeStep === 2 && (
             <Grid container spacing={3}>
-              <Grid item xs={12}>
-                <TextField
-                  label="Database Connection String"
-                  name="dbConnection"
-                  value={form.dbConnection}
-                  onChange={handleChange}
-                  fullWidth
-                  required
-                  error={!!errors.dbConnection}
-                  helperText={errors.dbConnection}
-                />
-              </Grid>
-            </Grid>
-          )}
-
-          {/* Step 3 - API */}
-          {activeStep === 3 && (
-            <Grid container spacing={3}>
-              <Grid item xs={6}>
-                <TextField
-                  label="API Key"
-                  name="apiKey"
-                  value={form.apiKey}
-                  onChange={handleChange}
-                  fullWidth
-                  required
-                  error={!!errors.apiKey}
-                  helperText={errors.apiKey}
-                />
-              </Grid>
-              <Grid item xs={6}>
+              <Grid item xs={12} sm={6}>
                 <TextField
                   label="Insurance ID (Min 3 Chars)"
                   name="insurance"
@@ -710,12 +655,11 @@ export default function IVRConfig() {
                   onChange={handleChange}
                   fullWidth
                   required
-                  // REMOVED: inputProps={{ maxLength: 11 }} to allow dynamic validation
                   error={!!errors.insurance}
                   helperText={errors.insurance}
                 />
               </Grid>
-              <Grid item xs={12}>
+              <Grid item xs={12} sm={6}>
                 <TextField
                   label="Insurance Contact (Email OR 11+ Digit Phone)"
                   name="insuranceContact"
@@ -725,36 +669,6 @@ export default function IVRConfig() {
                   required
                   error={!!errors.insuranceContact}
                   helperText={errors.insuranceContact}
-                />
-              </Grid>
-            </Grid>
-          )}
-
-          {/* Step 4 - Advanced */}
-          {activeStep === 4 && (
-            <Grid container spacing={3}>
-              <Grid item xs={6}>
-                <TextField
-                  label="Timeout (seconds)"
-                  name="timeout"
-                  value={form.timeout}
-                  onChange={handleChange}
-                  fullWidth
-                  required
-                  error={!!errors.timeout}
-                  helperText={errors.timeout}
-                />
-              </Grid>
-              <Grid item xs={6}>
-                <TextField
-                  label="Max Retries"
-                  name="retries"
-                  value={form.retries}
-                  onChange={handleChange}
-                  fullWidth
-                  required
-                  error={!!errors.retries}
-                  helperText={errors.retries}
                 />
               </Grid>
             </Grid>
@@ -810,9 +724,9 @@ export default function IVRConfig() {
           IVR Logs
         </Typography>
 
-        {/* Filters */}
+        {/* Filters - Updated Grid for better responsiveness */}
         <Grid container spacing={2} sx={{ mb: 2 }}>
-          <Grid item xs={4}>
+          <Grid item xs={12} sm={6} md={4}>
             <TextField
               placeholder="Search by App Name/Code/Type"
               fullWidth
@@ -821,12 +735,14 @@ export default function IVRConfig() {
               onChange={(e) => setSearch(e.target.value)}
             />
           </Grid>
-          <Grid item xs={2}>
+          <Grid item xs={12} sm={6} md={2}>
             <FormControl fullWidth size="small">
-              <InputLabel>App Type</InputLabel>
+              <InputLabel id="filter-app-type">App Type</InputLabel>
               <Select
+                labelId="filter-app-type"
                 multiple
                 name="appType"
+                label="App Type"
                 value={filters.appType}
                 onChange={handleFilterChange}
                 input={<OutlinedInput label="App Type" />}
@@ -834,19 +750,23 @@ export default function IVRConfig() {
               >
                 {appTypes.map((type) => (
                   <MenuItem key={type} value={type}>
-                    <Checkbox checked={filters.appType.indexOf(type) > -1} />
+                    <Checkbox
+                      checked={filters.appType.indexOf(type) > -1}
+                    />
                     <ListItemText primary={type} />
                   </MenuItem>
                 ))}
               </Select>
             </FormControl>
           </Grid>
-          <Grid item xs={3}>
+          <Grid item xs={12} sm={6} md={3}>
             <FormControl fullWidth size="small">
-              <InputLabel>Environment</InputLabel>
+              <InputLabel id="filter-env">Environment</InputLabel>
               <Select
+                labelId="filter-env"
                 multiple
                 name="environment"
+                label="Environment"
                 value={filters.environment}
                 onChange={handleFilterChange}
                 input={<OutlinedInput label="Environment" />}
@@ -854,19 +774,23 @@ export default function IVRConfig() {
               >
                 {environments.map((env) => (
                   <MenuItem key={env} value={env}>
-                    <Checkbox checked={filters.environment.indexOf(env) > -1} />
+                    <Checkbox
+                      checked={filters.environment.indexOf(env) > -1}
+                    />
                     <ListItemText primary={env} />
                   </MenuItem>
                 ))}
               </Select>
             </FormControl>
           </Grid>
-          <Grid item xs={3}>
+          <Grid item xs={12} sm={6} md={3}>
             <FormControl fullWidth size="small">
-              <InputLabel>Purpose</InputLabel>
+              <InputLabel id="filter-purpose">Purpose</InputLabel>
               <Select
+                labelId="filter-purpose"
                 multiple
                 name="purpose"
+                label="Purpose"
                 value={filters.purpose}
                 onChange={handleFilterChange}
                 input={<OutlinedInput label="Purpose" />}

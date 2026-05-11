@@ -8,21 +8,25 @@ import {
   useLocation,
 } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
-import Login from "./components/Login";
+
+// Import AuthForm as Login
+import Login from "./components/AuthForm"; 
+
 import Navbar from "./components/Navbar";
 import NodeSidebar from "./components/NodeSidebar";
 import FlowEditor from "./components/FlowEditor";
+
 import Dashboard from "./pages/Dashboard";
-import FlowBuilder from "./pages/FlowBuilder";
+import FlowBuilder from "./pages/Flowbuilder";
 import IVRConfig from "./pages/IVRConfig";
 import FieldsMapping from "./pages/FieldsMapping";
 import DNISConfig from "./pages/DNISConfig";
 
-import { Dialog, DialogContent, Typography } from "@mui/material";
+import { Dialog, DialogContent, Typography, Box } from "@mui/material";
 import { WarningAmber } from "@mui/icons-material";
 import "./styles.css";
 
-// ---------------- FlowEditorPage ----------------
+// ---------------- FlowEditorPage Wrapper ----------------
 function FlowEditorPage({ onOpenConfig }) {
   const { flowId } = useParams();
   const location = useLocation();
@@ -87,15 +91,18 @@ function AppContent() {
   const toggleMapping = () => setOpenMapping((prev) => !prev);
   const toggleDNIS = () => setOpenDNIS((prev) => !prev);
 
-  if (loading)
+  if (loading) {
     return (
-      <div className="app-loading">
-        <div className="spinner"></div>
-        <p>Loading...</p>
+      <div style={{display:'flex', justifyContent:'center', marginTop:'50px'}}>
+        Loading...
       </div>
     );
+  }
 
-  if (!isAuthenticated) return <Login />;
+  // Check Auth Here
+  if (!isAuthenticated) {
+    return <Login />;
+  }
 
   return (
     <div className="app-container">
@@ -115,39 +122,41 @@ function AppContent() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
-      {/* IVR Config Modal */}
+      {/* Modals */}
       <Dialog open={openConfig} onClose={toggleConfig} maxWidth="md" fullWidth>
         <DialogContent sx={{ p: 0 }}>
-          <IVRConfig showPopup={showPopup} />
+          <IVRConfig showPopup={showPopup} onClose={toggleConfig} />
         </DialogContent>
       </Dialog>
 
-      {/* Fields Mapping Modal */}
       <Dialog open={openMapping} onClose={toggleMapping} maxWidth="md" fullWidth>
         <DialogContent sx={{ p: 0 }}>
-          <FieldsMapping showPopup={showPopup} onListChange={setFieldsMappingList} />
+          <FieldsMapping 
+            showPopup={showPopup} 
+            onListChange={setFieldsMappingList} 
+            onClose={toggleMapping}
+          />
         </DialogContent>
       </Dialog>
 
-      {/* DNIS Config Modal */}
       <Dialog open={openDNIS} onClose={toggleDNIS} maxWidth="md" fullWidth>
         <DialogContent sx={{ p: 0 }}>
-          <DNISConfig showPopup={showPopup} />
+          <DNISConfig showPopup={showPopup} onClose={toggleDNIS} />
         </DialogContent>
       </Dialog>
 
-      {/* Popup */}
       <Dialog open={popupOpen} onClose={() => setPopupOpen(false)}>
         <DialogContent>
-          <WarningAmber sx={{ fontSize: 50, color: "#ffcc00" }} />
-          <Typography variant="h6">{popupMessage}</Typography>
+          <Box display="flex" alignItems="center" gap={2}>
+            <WarningAmber sx={{ fontSize: 40, color: "#ffcc00" }} />
+            <Typography variant="body1">{popupMessage}</Typography>
+          </Box>
         </DialogContent>
       </Dialog>
     </div>
   );
 }
 
-// ---------------- App ----------------
 export default function App() {
   return (
     <BrowserRouter>

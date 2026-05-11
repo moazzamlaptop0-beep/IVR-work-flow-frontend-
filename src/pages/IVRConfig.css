@@ -1,14 +1,14 @@
 /* -----------------------------------------------------
-   ROOT VARIABLES
+   ROOT VARIABLES (Aurora Theme)
 ------------------------------------------------------ */
 :root {
   --aurora-1: #3a5ae0;
   --aurora-2: #4b70f5;
   --aurora-3: #f9f9fb;
   --dark-text: #1a2238;
-  --glass-bg: rgba(255, 255, 255, 0.95);
+  --glass-bg: rgba(255, 255, 255, 0.85);
   --glass-border: #e2e2e2;
-  --text-muted: #555;
+  --text-muted: #666;
   --border-light: #d3d3d3;
   --error-bg: #ffe9e9;
   --error-text: #c62828;
@@ -17,87 +17,95 @@
 }
 
 /* -----------------------------------------------------
-   CONTAINER (FIX: Navbar Overlap Issue)
+   CONTAINER (FIX: Navbar Overlap & Background)
 ------------------------------------------------------ */
 .ivr-container {
   font-family: "Inter", "Roboto", sans-serif;
   padding: 24px;
-  /* IMPORTANT: Agar apka Navbar Fixed hai (top pe chipka hua), 
-     to ye margin content ko neeche push karega taake wo chupe nahi.
-     Apne Navbar ki height ke hisab se '80px' ko adjust karein.
-  */
+  
+  /* Navbar Height Adjustment */
   margin-top: 80px; 
   min-height: calc(100vh - 80px);
+  
   background-color: var(--aurora-3);
   position: relative;
+  overflow: hidden;
 }
 
-/* Background Aurora Glow */
+/* Background Aurora Glow Animation */
 .ivr-container::before,
 .ivr-container::after {
   content: "";
   position: absolute;
-  width: 40%;
-  height: 40%;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
   background: radial-gradient(
     circle at center,
-    rgba(58, 90, 224, 0.08),
+    rgba(58, 90, 224, 0.15),
     transparent 70%
   );
-  filter: blur(80px);
-  animation: floatAurora 15s ease-in-out infinite alternate;
+  filter: blur(60px);
   z-index: 0;
   pointer-events: none;
+  animation: floatAurora 10s ease-in-out infinite alternate;
 }
 
 .ivr-container::before {
-  top: -15%;
+  top: -10%;
   left: -10%;
 }
 
 .ivr-container::after {
-  bottom: -15%;
+  bottom: -10%;
   right: -10%;
   animation-delay: 2s;
+  background: radial-gradient(
+    circle at center,
+    rgba(75, 112, 245, 0.15),
+    transparent 70%
+  );
 }
 
 @keyframes floatAurora {
   from { transform: translate(0, 0) scale(1); }
-  to { transform: translate(30px, -20px) scale(1.1); }
+  to { transform: translate(40px, -30px) scale(1.1); }
 }
 
 /* -----------------------------------------------------
-   STICKY HEADER (Title Scroll pe chipka rahega)
+   STICKY HEADER
 ------------------------------------------------------ */
 .ivr-header-sticky {
   position: sticky;
-  top: 0; /* Container ke top pe stick karega */
+  top: 0; 
   z-index: 50;
-  background-color: var(--aurora-3); /* Background zaruri hai taake content through na dikhe */
+  background: rgba(249, 249, 251, 0.9);
+  backdrop-filter: blur(8px);
   padding-bottom: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 24px;
   border-bottom: 1px solid rgba(0,0,0,0.05);
-  display: block;
+  padding-top: 10px;
 }
 
 /* -----------------------------------------------------
-   TOAST NOTIFICATION (FIX: Navbar ke upar dikhane ke liye)
+   TOAST NOTIFICATION
 ------------------------------------------------------ */
 .ivr-toast {
   position: fixed;
-  /* Navbar (approx 60-80px) ke neeche dikhane ke liye */
-  top: 90px;       
-  right: 20px;
-  z-index: 99999;  /* Sabse upar (Navbar aur Modal ke upar) */
-  min-width: 320px;
+  top: 100px;       
+  right: 24px;
+  z-index: 9999;
+  min-width: 300px;
   padding: 16px 20px;
   border-radius: 12px;
   background: #fff;
-  box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+  box-shadow: 0 10px 40px -10px rgba(58, 90, 224, 0.3);
   display: flex;
   align-items: center;
   gap: 12px;
   font-weight: 600;
+  border-left-width: 6px;
+  border-left-style: solid;
   animation: slideInRight 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
@@ -107,39 +115,65 @@
 }
 
 /* -----------------------------------------------------
-   CARDS (Paper)
+   CARDS & PAPER STYLES
 ------------------------------------------------------ */
 .ivr-paper, .MuiPaper-root {
-  border-radius: 18px !important;
+  border-radius: 16px !important;
   background: var(--glass-bg) !important;
-  border: 1px solid var(--glass-border) !important;
-  box-shadow: 0 6px 30px rgba(0, 0, 0, 0.06) !important;
+  border: 1px solid white !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04) !important;
   backdrop-filter: blur(12px);
   position: relative;
   z-index: 1;
 }
 
 /* -----------------------------------------------------
-   MUI INPUT OVERRIDES
+   INPUT FIELDS & DROPDOWNS (⭐⭐ FIXED TRUNCATION ⭐⭐)
 ------------------------------------------------------ */
+
+/* 1. Prevent inputs from getting squashed */
+.MuiFormControl-root,
+.MuiTextField-root {
+  width: 100% !important;
+  min-width: 150px !important; /* Increased to fit "Application Code" */
+  flex-shrink: 0 !important;   /* Prevents flexbox from shrinking it */
+}
+
+/* 2. Ensure the input box itself takes full space */
+.MuiInputBase-root {
+  width: 100% !important;
+}
+
+/* Input Base Design */
 .MuiOutlinedInput-root {
-  border-radius: 10px !important;
+  border-radius: 12px !important;
   background-color: #fff !important;
   transition: all 0.2s ease-in-out;
 }
 
+/* Default Border */
+.MuiOutlinedInput-notchedOutline {
+  border-color: #e0e0e0 !important;
+}
+
+/* Hover State */
 .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
   border-color: var(--aurora-2) !important;
 }
 
+/* Focused State */
 .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
   border-color: var(--aurora-1) !important;
   border-width: 2px !important;
+  box-shadow: 0 0 0 4px rgba(58, 90, 224, 0.1);
 }
 
+/* Label Styling - Prevent Cutting Off */
 .MuiInputLabel-root {
   color: var(--text-muted);
   font-size: 14px;
+  white-space: nowrap; /* Keeps label on one line */
+  max-width: 100%;     /* Prevents overflow */
 }
 
 .MuiInputLabel-root.Mui-focused {
@@ -147,34 +181,51 @@
   font-weight: 600;
 }
 
+.MuiFormHelperText-root {
+  margin-left: 4px !important;
+  font-size: 12px !important;
+  font-weight: 500;
+}
+
 /* -----------------------------------------------------
-   BUTTONS
+   BUTTONS (⭐⭐ FIXED "..." ISSUE ⭐⭐)
 ------------------------------------------------------ */
+
+/* 1. Base Button Fixes */
+.MuiButton-root, 
+.MuiButton-contained, 
+.MuiButton-outlined {
+  white-space: nowrap !important; /* Text never breaks to next line */
+  min-width: fit-content !important; /* Button grows to fit text */
+  flex-shrink: 0 !important; /* Button won't shrink in a flex row */
+}
+
 .MuiButton-contained {
-  background-color: var(--aurora-2) !important;
-  box-shadow: 0 4px 12px rgba(75, 112, 245, 0.3) !important;
+  background: linear-gradient(135deg, var(--aurora-1), var(--aurora-2)) !important;
+  box-shadow: 0 4px 14px rgba(58, 90, 224, 0.25) !important;
   border-radius: 10px !important;
-  padding: 8px 22px !important;
+  padding: 8px 24px !important;
   font-weight: 600 !important;
   text-transform: none !important;
-  transition: transform 0.2s !important;
+  letter-spacing: 0.3px !important;
+  transition: transform 0.2s, box-shadow 0.2s !important;
 }
 
 .MuiButton-contained:hover {
-  background-color: var(--aurora-1) !important;
   transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(58, 90, 224, 0.35) !important;
 }
 
 .MuiButton-outlined {
   border-radius: 10px !important;
   border: 1.5px solid var(--aurora-2) !important;
-  color: var(--aurora-2) !important;
+  color: var(--aurora-1) !important;
   font-weight: 600 !important;
   text-transform: none !important;
 }
 
 .MuiButton-outlined:hover {
-  background-color: #f0f2ff !important;
+  background-color: rgba(58, 90, 224, 0.04) !important;
 }
 
 .MuiButton-outlinedColorError {
@@ -183,19 +234,36 @@
 }
 .MuiButton-outlinedColorError:hover {
   background-color: #fff0f0 !important;
+  border-color: #ff0000 !important;
 }
 
 /* -----------------------------------------------------
    STEPPER
 ------------------------------------------------------ */
+.MuiStepper-root {
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.MuiStepIcon-root {
+  width: 28px !important;
+  height: 28px !important;
+  color: #e0e0e0 !important;
+}
+
 .MuiStepIcon-root.Mui-active {
   color: var(--aurora-1) !important;
 }
 .MuiStepIcon-root.Mui-completed {
   color: var(--success-text) !important;
 }
+
 .MuiStepLabel-label {
   font-weight: 500 !important;
+}
+.MuiStepLabel-label.Mui-active {
+  font-weight: 700 !important;
+  color: var(--dark-text) !important;
 }
 
 /* -----------------------------------------------------
@@ -204,14 +272,15 @@
 .MuiTableContainer-root {
   border: none !important;
   box-shadow: none !important;
+  background: transparent !important;
 }
 
-.MuiTableHead-root {
-  background-color: #f0f2ff;
+.MuiTableHead-root .MuiTableRow-root {
+  background-color: #f0f4ff !important;
 }
 
 .MuiTableCell-head {
-  background-color: #f0f2ff !important;
+  background-color: #f0f4ff !important;
   color: var(--aurora-1) !important;
   font-weight: 700 !important;
   font-size: 13px !important;
@@ -224,8 +293,10 @@
   font-size: 14px !important;
   color: var(--dark-text);
   border-bottom: 1px solid #f0f0f0 !important;
+  padding: 16px !important;
 }
 
-.MuiTableRow-root:hover {
-  background-color: #f8f9ff !important;
+.MuiTableRow-root:hover td {
+  background-color: #f8faff !important;
+  cursor: pointer;
 }

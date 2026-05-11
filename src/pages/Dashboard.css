@@ -40,12 +40,70 @@
 }
 
 /* Dashboard Toolbar */
+/* Toolbar Container */
 .dashboard-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
   margin-bottom: 24px;
-  gap: 16px;
+  width: 100%;
+}
+
+/* Wrapper to hold search and filter together */
+.search-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 16px; /* Dono ke darmiyan gap */
+  width: 100%;
+}
+
+/* Search Container - Isko flex: 1 dena zaroori hai */
+.search-container {
+  display: flex;
+  align-items: center;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0 16px;
+  flex: 1; /* ✨ Ye search bar ko bachi hui saari jagah de dega */
+  transition: all 0.2s ease;
+}
+
+.search-container:focus-within {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.search-icon {
+  color: #94a3b8;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.search-input {
+  border: none;
+  outline: none;
+  padding: 12px 0;
+  width: 100%; /* Input container ki poori width le lega */
+  font-size: 14px;
+  color: #1e293b;
+  background: transparent;
+}
+
+/* Filter Button Styling */
+.toolbar-actions {
+  flex-shrink: 0; /* Button ko chota/pichakne se rokega */
+}
+
+.filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  color: #64748b;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 /* Sidebar Toggle Button */

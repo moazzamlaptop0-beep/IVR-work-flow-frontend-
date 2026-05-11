@@ -15,13 +15,7 @@ export default function Navbar({
     <div className="navbar">
       {/* Left side */}
       <div className="navbar-left">
-        <img
-          src="/favicon.png"
-          alt="logo"
-          width={102}
-          height={102}
-          className="navbar-logo"
-        />
+        {/* Image removed as requested */}
         <div className="navbar-title">IVR Flow Builder</div>
 
         {/* Buttons Group */}
